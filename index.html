@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>人形机器人羽毛球 · 演示视频横向对比</title>
+<meta name="description" content="人形机器人羽毛球训练方案的公开演示视频横向对比：方法、真机/仿真、关键结果、开源状态。" />
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-mark">🏸</span>
+    <span class="brand-text"><strong>Badminton Research Watch</strong><small>人形羽毛球 · 视频对比</small></span>
+  </a>
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 1-4.6 13.4L2 20.3 3.7 22l3.9-3.9A7.5 7.5 0 0 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+    <input id="q" type="search" placeholder="搜索项目、方法、结果…" autocomplete="off" aria-label="搜索" />
+    <kbd>/</kbd>
+  </div>
+  <div class="top-actions">
+    <div class="seg" role="group" aria-label="视图">
+      <button id="viewGrid" class="seg-btn active" aria-pressed="true" title="卡片视图">卡片</button>
+      <button id="viewTable" class="seg-btn" aria-pressed="false" title="表格视图">表格</button>
+    </div>
+    <button id="themeBtn" class="icon-btn" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    <button id="helpBtn" class="icon-btn" title="快捷键" aria-label="快捷键">?</button>
+  </div>
+</header>
+
+<a id="top"></a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <nav class="section-nav" aria-label="分组">
+      <div class="side-label">分组</div>
+      <a href="#sec-e2e" data-sec="e2e">① 端到端全身 RL <b>2</b></a>
+      <a href="#sec-prior" data-sec="prior">② 动捕先验与分层 <b>4</b></a>
+      <a href="#sec-perception" data-sec="perception">③ 感知与评测 <b>4</b></a>
+      <a href="#sec-adjacent" data-sec="adjacent">④ 相邻持拍运动 <b>6</b></a>
+      <a href="#sec-legged" data-sec="legged">⑤ 四足与轮式 <b>3</b></a>
+      <a href="#sec-general" data-sec="general">⑥ 通用交互 <b>1</b></a>
+    </nav>
+
+    <div class="filters">
+      <div class="side-label">筛选</div>
+      <div class="chip-row" data-filter="humanoid">
+        <button class="chip active" data-value="all">全部项目</button>
+        <button class="chip" data-value="yes">人形羽毛球</button>
+      </div>
+      <div class="side-label">载体</div>
+      <div class="chip-row" data-filter="mode">
+        <button class="chip active" data-value="all">不限</button>
+        <button class="chip" data-value="real">真机</button>
+        <button class="chip" data-value="sim">仿真</button>
+        <button class="chip" data-value="adjacent">相邻平台</button>
+      </div>
+      <div class="side-label">代码</div>
+      <div class="chip-row" data-filter="code">
+        <button class="chip active" data-value="all">不限</button>
+        <button class="chip" data-value="open">有公开代码</button>
+        <button class="chip" data-value="closed">无代码</button>
+      </div>
+      <button id="resetBtn" class="reset">重置筛选</button>
+    </div>
+
+    <div class="side-note">
+      <strong>可信度</strong>
+      <span><i class="dot a"></i>A 真机+代码</span>
+      <span><i class="dot b"></i>B 真机+论文</span>
+      <span><i class="dot c"></i>C 仅仿真/页面</span>
+      <span><i class="dot d"></i>D 相邻平台</span>
+      <p>A 只表示能查到代码，不代表第三方复现过。</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <section class="hero">
+      <p class="kicker">2026-12-11 · 20 个项目 · 37 段素材</p>
+      <h1>人形机器人打羽毛球，<br /><em>各家到底做到了什么</em></h1>
+      <p class="hero-copy">把开源仓库、论文项目页和相邻持拍运动平台的公开演示放在同一把尺子上：方法、载体、关键数字、代码状态和局限。默认只列人形羽毛球；关掉筛选可以看到全部参照项。</p>
+      <div class="hero-stats">
+        <div><b>3</b><span>真机人形羽毛球演示</span></div>
+        <div><b>2</b><span>可训练开源底座</span></div>
+        <div><b>37</b><span>本地视频/动图</span></div>
+      </div>
+      <div class="hero-alert"><strong>怎么看：</strong>真机 ≠ 可复现，精选片段 ≠ 平均能力。点视频放大，按 ←/→ 切换；勾选“对比”可把最多 4 个项目并排。</div>
+    </section>
+
+    <div class="toolbar" id="toolbar">
+      <div class="result-line"><b id="count">20</b> 个项目 <span id="filterNote"></span></div>
+      <label class="sortbox">排序
+        <select id="sort">
+          <option value="rec">推荐顺序</option>
+          <option value="grade">可信度</option>
+          <option value="video">素材数量</option>
+          <option value="name">名称</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="content" class="content"></div>
+
+    <section id="sec-takeaways" class="takeaways">
+      <h2>横向观察</h2>
+      <div class="obs-grid">
+        <div><strong>真机多技能只有 CUHK 一家</strong>正手、反手、跳跃救球和人机回合同时出现，目前只有 CUHK 的素材做到；Phybot 和 LHBS 都只覆盖单侧或单类击球。</div>
+        <div><strong>开源和演示质量倒挂</strong>唯一 MIT 的训练底座 BadmintonLab-Motion 只有 5 段素材；真机能打 40+ 拍的《Beyond Hitting》连项目页都没有。</div>
+        <div><strong>“零样本 sim2real”要打折扣</strong>LHBS 只验证挑球/吊球且真机片段很短；Phybot 的零样本在动捕场内、对固定发球机。</div>
+        <div><strong>预测器仍是分水岭</strong>Phybot 自己给了对照：有 EKF 91.3%，无预测器 71.7%。BaMP 想用视频先验替掉手工空气模型，但代码还没放。</div>
+        <div><strong>感知离离开动捕场还很远</strong>只有 ETH 的检测器和 CyboRacket 的机载链路在认真处理移动相机；人形羽毛球真机视频几乎都在动捕棚里。</div>
+        <div><strong>评测口径不可比</strong>有人报接球成功率，有人报回合数，有人只放剪辑；EFE 的规则化发球最接近公共基准，但只覆盖发球。</div>
+      </div>
+    </section>
+
+    <footer>
+      <p>视频版权归原作者；直链素材已本地化，YouTube 片段点击封面后联网播放。原始出处、论文和仓库链接保留在每张卡片。</p>
+      <p>索引参考 <a href="https://github.com/SUZ-tsinghua/awesome-humanoid-ball-sports" target="_blank" rel="noopener">awesome-humanoid-ball-sports</a>。整理于 2026-12-11，未做第三方复现。</p>
+    </footer>
+  </main>
+</div>
+
+<div id="tray" class="tray" hidden>
+  <div class="tray-label">对比栏 <span id="trayCount">0</span>/4</div>
+  <div id="trayChips" class="tray-chips"></div>
+  <button id="compareBtn" class="primary" disabled>开始对比</button>
+  <button id="clearTray" class="ghost">清空</button>
+</div>
+
+<div id="lightbox" class="overlay" hidden>
+  <div class="lb-panel" role="dialog" aria-modal="true" aria-label="视频播放">
+    <button class="lb-close" id="lbClose" aria-label="关闭">✕</button>
+    <div class="lb-stage" id="lbStage"></div>
+    <div class="lb-info">
+      <div class="lb-top"><span id="lbIndex" class="lb-index"></span><span id="lbMode" class="badge"></span></div>
+      <h2 id="lbTitle"></h2>
+      <p id="lbLabel" class="lb-label"></p>
+      <p id="lbNote" class="lb-note"></p>
+      <div class="lb-actions">
+        <button id="lbPrev" class="ghost">← 上一个</button>
+        <button id="lbNext" class="ghost">下一个 →</button>
+        <span id="lbOpen" class="lb-open"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="compareModal" class="overlay" hidden>
+  <div class="cmp-panel" role="dialog" aria-modal="true" aria-label="项目对比">
+    <div class="cmp-head">
+      <h2>项目并排对比</h2>
+      <button id="cmpClose" class="lb-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="cmp-scroll" id="cmpBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

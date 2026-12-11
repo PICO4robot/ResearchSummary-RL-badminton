@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>人形机器人羽毛球 · 演示视频横向对比</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface-2: #1c2330;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #9198a1;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --amber: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Roboto, sans-serif;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 32px 24px 96px; }
+  header.hero { padding: 24px 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  h1 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); line-height: 1.2; margin: 0 0 12px; }
+  h2 { font-size: 1.35rem; margin: 48px 0 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  h3 { font-size: 1.05rem; margin: 0 0 6px; }
+  p { margin: 8px 0; }
+  .lede { color: var(--muted); max-width: 900px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: .02em;
+    padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    white-space: nowrap;
+  }
+  .badge.real { color: var(--green); border-color: #1f6f34; }
+  .badge.sim { color: var(--amber); border-color: #6b4b11; }
+  .badge.open { color: var(--accent); border-color: #1f4f82; }
+  .badge.closed { color: var(--red); border-color: #722920; }
+  .badge.adjacent { color: var(--purple); border-color: #5b3f8a; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
+  .toc a { font-size: .85rem; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+  .callout {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--amber);
+    border-radius: 6px; padding: 12px 14px; color: var(--muted); font-size: .9rem; margin: 16px 0;
+  }
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; min-width: 1050px; font-size: .82rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; text-align: left; }
+  th { background: var(--surface-2); color: var(--muted); font-weight: 600; position: sticky; top: 0; }
+  tr:last-child td { border-bottom: none; }
+  .grade { font-weight: 700; }
+  .grade.a { color: var(--green); }
+  .grade.b { color: var(--amber); }
+  .grade.c { color: var(--red); }
+  .grade.d { color: var(--purple); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin: 16px 0 8px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .card-head { padding: 14px 14px 0; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .media { display: grid; gap: 6px; background: #000; }
+  .media.two { grid-template-columns: 1fr 1fr; }
+  .media.three { grid-template-columns: repeat(3, 1fr); }
+  video, iframe, .media img {
+    width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border: 0; background: #000;
+  }
+  iframe { min-height: 180px; }
+  .media-label { font-size: .7rem; color: var(--muted); padding: 2px 6px; background: var(--surface-2); }
+  .card-body { padding: 12px 14px 14px; font-size: .86rem; }
+  .card-body dt { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; margin-top: 8px; }
+  .card-body dd { margin: 2px 0 0; }
+  .card-body .note { color: var(--amber); }
+  .src { margin-top: 10px; font-size: .78rem; display: flex; flex-wrap: wrap; gap: 10px; }
+  .no-video {
+    aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+    background: repeating-linear-gradient(45deg, #11161d, #11161d 10px, #151b23 10px, #151b23 20px);
+    color: var(--muted); font-size: .8rem; text-align: center; padding: 12px;
+  }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: .82rem; }
+  .obs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+  .obs div { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font-size: .88rem; }
+  .obs strong { color: var(--text); display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>人形机器人打羽毛球 · 演示视频横向对比</h1>
+  <p class="lede">把开源仓库、论文项目页和相邻持拍运动平台的公开演示集中在一页，按“全身 RL / 动捕先验 / 感知评测 / 相邻平台 / 四足轮式 / 通用交互”分组。视频均由原作者托管，本页只做远程嵌入，不转存、不重新剪辑。</p>
+  <p class="lede">整理日期 2026-12-11 · 共 14 个项目 · 37 段视频/动图 · 其中人形羽毛球真机演示 3 个项目、开源可训练代码 2 个项目。</p>
+  <div class="legend">
+    <span class="badge real">真机</span>
+    <span class="badge sim">仿真/渲染</span>
+    <span class="badge open">有公开代码</span>
+    <span class="badge closed">无公开代码</span>
+    <span class="badge adjacent">相邻平台（非人形羽毛球）</span>
+  </div>
+  <nav class="toc">
+    <a href="#table">总览对比表</a>
+    <a href="#e2e">① 端到端全身 RL</a>
+    <a href="#prior">② 动捕先验与技能分层</a>
+    <a href="#perception">③ 感知与评测平台</a>
+    <a href="#adjacent">④ 相邻持拍运动</a>
+    <a href="#legged">⑤ 四足与轮式</a>
+    <a href="#general">⑥ 通用交互框架</a>
+    <a href="#takeaways">横向观察</a>
+  </nav>
+</header>
+
+<div class="callout">
+  <strong>怎么看这页：</strong>“真机”指画面里是物理机器人；“仿真”指 Isaac/MuJoCo 渲染。可信度分级：<span class="grade a">A</span> 真机 + 公开代码/可复现环境，<span class="grade b">B</span> 真机 + 论文但代码未公开，<span class="grade c">C</span> 仅仿真或仅有论文页面，<span class="grade d">D</span> 相邻平台/非人形。A 只表示“能查到代码”，不代表第三方独立复现过。每张卡片都标了“观看注意”，避免把精选片段当成系统平均能力。
+</div>
+
+<h2 id="table">总览对比表</h2>
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th>项目</th><th>平台</th><th>真机/仿真</th><th>方法</th><th>演示内容</th><th>宣称结果</th><th>开源</th><th>视频</th><th>可信度</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#phybot">Phybot 全身羽毛球</a></td><td>自研 1.28 m 人形</td><td>真机 + 仿真</td><td>三阶段课程、无动作先验、EKF / 预测-free</td><td>发球机接球、人机回合、双机器人 21 拍</td><td>91.3% 接球、19.1 m/s 出球、4 m 平均落点</td><td class="grade c">项目页，代码未放</td><td>3</td><td class="grade b">B</td></tr>
+<tr><td><a href="#cuhk">CUHK 多技能羽毛球</a></td><td>Unitree G1</td><td>真机</td><td>稀疏动捕增广、潜技能规划器、对抗正则</td><td>正手、反手、跳跃救球、人机多技能回合</td><td>CoRL 2026，首个多技能含跳跃救球的人机回合</td><td class="grade c">项目页，代码未放</td><td>13</td><td class="grade b">B</td></tr>
+<tr><td><a href="#lhbs">HKU Imitation-to-Interaction</a></td><td>EngineAI PM01</td><td>真机 + 仿真</td><td>模仿教师 → DAgger 蒸馏 → AMP → 交互精修</td><td>正/反手挑球、吊球、零样本 sim2real</td><td>首个拟人羽毛球零样本 sim2real</td><td class="grade c">项目页，代码未放</td><td>11</td><td class="grade b">B</td></tr>
+<tr><td><a href="#bl-motion">BadmintonLab-Motion</a></td><td>Booster T1 / T2</td><td>仿真 + 真机部署</td><td>动捕重定向 + AMP，分 clear/drop/lift 任务</td><td>三种击球仿真、T1 真机部署</td><td>平台论文（ICLR 2027 撤稿投稿）</td><td class="grade a">MIT</td><td>5</td><td class="grade a">A</td></tr>
+<tr><td><a href="#bl-game">BadmintonLab-Game</a></td><td>Booster T1 ×2</td><td>仿真</td><td>双智能体共享策略自对弈</td><td>无公开视频</td><td>可训练回合策略</td><td class="grade a">代码，未声明许可</td><td>0</td><td class="grade a">A</td></tr>
+<tr><td><a href="#polris">G1 发球训练栈</a></td><td>Unitree G1</td><td>仿真 + C++ 部署</td><td>动作跟踪 + 发球释放课程 + 甜区判定</td><td>无公开视频</td><td>个人实验，发球任务</td><td class="grade a">Apache-2.0</td><td>0</td><td class="grade a">A</td></tr>
+<tr><td><a href="#efe">Embodied First Exam</a></td><td>Unitree G1 / Franka</td><td>仿真（MuJoCo）</td><td>按 BWF 规则判定的 agentic benchmark</td><td>发球与比赛套件总览</td><td>可回放核验的发球/比赛评分</td><td class="grade a">MIT</td><td>2</td><td class="grade a">A</td></tr>
+<tr><td><a href="#shuttle">ETH 机载羽毛球检测</a></td><td>移动机器人</td><td>真机</td><td>YOLOv8 + 2 万帧半自动标注</td><td>机载视角检测/跟踪</td><td>未见环境 F1 0.70</td><td class="grade a">AGPL-3.0</td><td>3</td><td class="grade a">A</td></tr>
+<tr><td><a href="#bamp">BaMP</a></td><td>人形（benchmark）</td><td>仿真</td><td>视频重建球轨迹 + 来球条件动作先验</td><td>无公开视频</td><td>四种持拍运动基准最高分</td><td class="grade c">代码链接 404</td><td>0</td><td class="grade c">C</td></tr>
+<tr><td><a href="#cyboracket">CyboRacket</a></td><td>Unitree G1</td><td>真机（网球）</td><td>机载视觉 + 轨迹预测 + SONIC 全身控制</td><td>无公开视频</td><td>纯机载感知击球</td><td class="grade c">无论文页</td><td>0</td><td class="grade b">B</td></tr>
+<tr><td><a href="#hitter">HITTER</a></td><td>Unitree G1</td><td>真机（乒乓）</td><td>分层规划 + 学习型全身控制</td><td>人机乒乓对拉</td><td>ICRA 2026，长回合</td><td class="grade c">项目页</td><td>1</td><td class="grade b">B</td></tr>
+<tr><td><a href="#pace">PACE</a></td><td>Booster T1</td><td>真机（乒乓）</td><td>预测增强的端到端 RL</td><td>多落点乒乓</td><td>仿真命中 ≥96%</td><td class="grade a">MIT</td><td>1</td><td class="grade a">A</td></tr>
+<tr><td><a href="#tasknpoint">TaskNPoint</a></td><td>Unitree G1</td><td>真机（网球）</td><td>单视频重定向 + 任务点</td><td>分钟级教反手</td><td>少样本学反手</td><td class="grade a">代码，自定义许可</td><td>1</td><td class="grade a">A</td></tr>
+<tr><td><a href="#adapt">AdaPT</a></td><td>Unitree G1</td><td>真机（网球）</td><td>自适应运动规划 + 跟踪</td><td>职业风格发球</td><td>CoRL 2026，仅第一阶段开源</td><td class="grade a">Apache-2.0</td><td>1</td><td class="grade a">A</td></tr>
+<tr><td><a href="#pingpongduo">PingpongDuo</a></td><td>Unitree G1 ×2</td><td>真机（乒乓双打）</td><td>双人安全协同</td><td>双打回合、救球</td><td>双机器人协作对拉</td><td class="grade c">项目页</td><td>5</td><td class="grade b">B</td></tr>
+<tr><td><a href="#anymal">ETH ANYmal 羽毛球</a></td><td>ANYmal-D + DynaArm</td><td>真机（四足）</td><td>统一 visuomotor RL、感知噪声建模</td><td>人机 10 拍回合</td><td>Science Robotics 2025</td><td class="grade c">无代码</td><td>1</td><td class="grade d">D</td></tr>
+<tr><td><a href="#hamlet">HAMLET</a></td><td>轮式底盘 + 机械臂</td><td>真机</td><td>学习操作 + 物理 locomotion 混合</td><td>移动击球、跨场景</td><td>2025，轮式方案</td><td class="grade c">无代码</td><td>2</td><td class="grade d">D</td></tr>
+<tr><td><a href="#botminton">Botminton</a></td><td>KUKA iiwa + 轮式</td><td>仿真</td><td>8 阶段课程 + 自对弈</td><td>训练后回放静帧</td><td>半场覆盖 1.0 时命中 62%</td><td class="grade a">代码，未声明许可</td><td>1 图</td><td class="grade d">D</td></tr>
+<tr><td><a href="#humanx">HumanX</a></td><td>Unitree G1</td><td>真机</td><td>视频 → 交互数据 → 模仿</td><td>篮球/足球/对抗等交互</td><td>论文覆盖羽毛球，公开示例不含</td><td class="grade a">代码</td><td>1</td><td class="grade d">D</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="e2e">① 端到端全身 RL · 人形羽毛球</h2>
+<p class="lede">共同点：不用动作先验，直接从奖励里学脚法 + 挥拍。优势是动作不被人类风格限制，劣势是收敛依赖课程、容易退化成正手单招。两条最激进的路线都没有开源。</p>
+
+<div class="cards">
+
+<article class="card" id="phybot">
+  <div class="card-head">
+    <h3>Phybot：全身羽毛球三阶段课程</h3>
+    <div class="card-meta">
+      <span class="badge real">真机</span><span class="badge closed">无代码</span>
+      <span class="badge">自研 1.28 m / 21 DoF</span><span class="badge">arXiv 2511.11218</span>
+    </div>
+  </div>
+  <div class="media">
+    <video controls muted loop playsinline preload="metadata" src="https://humanoid-badminton.github.io/Humanoid-Whole-Body-Badminton-via-Multi-Stage-Reinforcement-Learning/video/demo.mp4"></video>
+    <div class="media-label">主演示：仿真双机器人回合 + 真机接发球</div>
+    <video controls muted loop playsinline preload="metadata" src="https://humanoid-badminton.github.io/Humanoid-Whole-Body-Badminton-via-Multi-Stage-Reinforcement-Learning/video/Target-known%20policy.mp4"></video>
+    <div class="media-label">目标已知策略（EKF 预测落点）</div>
+    <video controls muted loop playsinline preload="metadata" src="https://humanoid-badminton.github.io/Humanoid-Whole-Body-Badminton-via-Multi-Stage-Reinforcement-Learning/video/Prediction-free%20policy.mp4"></video>
+    <div class="media-label">无预测器策略（只吃 5 帧历史）</div>
+  </div>
+  <div class="card-body">
+    <dl>
+      <dt>演示了什么</dt><dd>S1 脚法 → S2 击球稀疏奖励 → S3 去塑形精修。真机在动捕场内接发球机，出球最高 19.1 m/s，平均落点约 4 m；仿真双机器人 21 连拍。</dd>
+      <dt>关键设计</dt><dd>87 维演员观测 + 1470 维历史、98 维特权评论家、21 关节位置目标、4096 环境、单卡 4090 训 12.4 h；EKF 在发射后 0.36 s 启动。</dd>
+      <dt class="note">观看注意</dt><dd>只有正手风格，拦截区仅 98×50 cm，依赖动捕；真机成功率 91.3% 是对固定发球机，不是人类回合成功率。预测-free 版本真机降到 71.7%。</dd>
+    </dl>
+    <div class="src">
+      <a href="https://arxiv.org/abs/2511.11218" target="_blank" rel="noopener">论文</a>
+      <a href="https://humanoid-badminton.github.io/Humanoid-Whole-Body-Badminton-via-Multi-Stage-Reinforcement-Learning/" target="_blank" rel="noopener">项目页</a>
+      <a href="https://github.com/Humanoid-Badminton/Humanoid-Whole-Body-Badminton-via-Multi-Stage-Reinforcement-Learning" target="_blank" rel="noopener">仓库（仅页面）</a>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="cuhk">
+  <div class="card-head">
+    <h3>CUHK：有限动捕数据学多技能</h3>
+    <div class="card-meta">
+      <span class="badge real">真机</span><span class="badge closed">无代码</span>
+      <span class="badge">Unitree G1</span><span class="badge">CoRL 2026</span>
+    </div>
+  </div>
+  <div class="media">
+    <video controls muted loop playsinline preload="metadata" src="https://sunlight02.github.io/humanoid-badminton/static/videos/main_demo.mp4"></video>
+    <div class="media-label">主演示：技能与回合混剪</div>
+    <div class="media three">
+      <video controls muted loop playsinline preload="metadata" src="https://sunlight02.github.io/humanoid-badminton/static/videos/skills/forehand_1.mp4"></video>
+      <video controls muted loop playsinline preload="metadata" src="https://sunlight02.github.io/humanoid-badminton/static/videos/skills/backhand_1.mp4"></video>
+      <video controls muted loop playsinline preload="metadata" src="https://sunlight02.github.io/humanoid-badminton/static/videos/skills/jump_1.mp4"></video>
+    </div>
+    <div class="media-label">正手 / 反手 / 跳跃救球（各 3 段，页面下方另附）</div>
+    <div class="media three">
+      <video controls muted loop playsinline preload="metadata" src="https://sunlight02.github.io/humanoid-badminton/static/videos/rallies/human_robot_rally_1.mp4"></video>
+      <video controls muted loop playsinline preload="metadata" src="https://sunlight02.github.io/humanoid-badminton/static/videos/rallies/human_robot_rally_2.mp4"></video>
+      <video controls muted loop playsinline preload="metadata" src="https://sunlight02.github.io/humanoid-badminton/static/videos/rallies/human_robot_rally_3.mp4"></video>
+    </div>
+    <div class="media-label">人机多技能回合</div>
+  </div>
+  <div class="card-body">
+    <dl>
+      <dt>演示了什么</dt><dd>用任务随机化动作增广把稀疏击球标注扩成连续潜技能空间，高层规划器按来球选技能，再用上下文对抗正则保持自然。真机正手、反手、跳起救球和连续人机回合。</dd>
+      <dt>关键结果</dt><dd>论文称首个展示多技能人机回合、且包含高动态跳跃救球的真机人形持拍系统。</dd>
+      <dt class="note">观看注意</dt><dd>技能片段是成功样例；回合长度和人类对手水平没有统一指标。代码截至整理日未公开。</dd>
+    </dl>
+    <div class="src">
+      <a href="https://arxiv.org/abs/2609.31840" target="_blank" rel="noopener">论文</a>
+      <a href="https://sunlight02.github.io/humanoid-badminton/" target="_blank" rel="noopener">项目页</a>
+    </div>
+  </div>
+</article>
+
+</div>
+
+<h2 id="prior">② 动捕先验与技能分层 · 人形羽毛球</h2>
+<p class="lede">这一组把人类动作当先验：重定向 → 跟踪/AMP → 再放开物理交互。风格自然、样本效率高，但质量和动捕数据强相关，也更容易在 sim2real 上暴露跟踪误差。</p>
+
+<div class="cards">
+
+<article class="card" id="lhbs">
+  <div class="card-head">
+    <h3>HKU：Imitation-to-Interaction</h3>
+    <div class="card-meta">
+      <span class="badge real">真机</span><span class="badge sim">仿真</span><span class="badge closed">无代码</span>
+      <span class="badge">EngineAI PM01</span><span class="badge">arXiv 2602.08370</span>
+    </div>
+  </div>
+  <div class="media two">
+    <video controls muted loop playsinline preload="metadata" src="https://astrorix.github.io/LHBS/static/exps/videos/real/forehand_real2.mp4"></video>
+    <video controls muted loop playsinline preload="metadata" src="https://astrorix.github.io/LHBS/static/exps/videos/real/backhand_real2.mp4"></video>
+    <div class="media-label">真机正手挑球</div>
+    <div class="media-label">真机反手挑球</div>
+    <video controls muted loop playsinline preload="metadata" src="https://astrorix.github.io/LHBS/static/exps/videos/sim/lift1.mp4"></video>
+    <video controls muted loop playsinline preload="metadata" src="https://astrorix.github.io/LHBS/static/exps/videos/sim/drop1.mp4"></video>
+    <div class="media-label">仿真挑球</div>
+    <div class="media-label">仿真吊球</div>
+    <video controls muted loop playsinline preload="metadata" src="https://astrorix.github.io/LHBS/static/exps/videos/mimic/mimic_drop1.mp4"></video>
+    <video controls muted loop playsinline preload="metadata" src="https://astrorix.github.io/LHBS/static/exps/videos/mimic/mimic_lift1.mp4"></video>
+    <div class="media-label">模仿阶段：吊球</div>
+    <div class="media-label">模仿阶段：挑球</div>
+  </div>
+  <div class="card-body">
+    <dl>
+      <dt>演示了什么</dt><dd>四阶段：动捕模仿教师 → DAgger 蒸馏到紧凑观测 → AMP 稳定风格 → 物理交互精修并用流形扩张补足稀疏击球点。真机零样本迁移，完成正/反手挑球和吊球。</dd>
+      <dt>关键结果</dt><dd>论文称首个拟人羽毛球技能的零样本 sim2real。</dd>
+      <dt class="note">观看注意</dt><dd>只有挑球/吊球，没有人机连续回合；真机片段短。页面另有 5 段模仿和 4 段仿真，本页各取代表。</dd>
+    </dl>
+    <div class="src">
+      <a href="https://arxiv.org/abs/2602.08370" target="_blank" rel="noopener">论文</a>
+      <a href="https://astrorix.github.io/LHBS/" target="_blank" rel="noopener">项目页</a>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="bl-motion">
+  <div class="card-head">
+    <h3>BadmintonLab-Motion：AMP + 分击球任务</h3>
+    <div class="card-meta">
+      <span class="badge sim">仿真</span><span class="badge real">真机部署片段</span><span class="badge open">MIT</span>
+      <span class="badge">Booster T1 / T2</span>
+    </div>
+  </div>
+  <div class="media">
+    <video controls muted loop playsinline preload="metadata" src="https://raw.githubusercontent.com/ailab-pku/BadmintonLab-Motion/main/demo/t1/demo.mp4"></video>
+    <div class="media-label">T1 仿真：多技能串联</div>
+    <div class="media three">
+      <video controls muted loop playsinline preload="metadata" src="https://raw.githubusercontent.com/ailab-pku/BadmintonLab-Motion/main/demo/t1/clear.mp4"></video>
+      <video controls muted loop playsinline preload="metadata" src="https://raw.githubusercontent.com/ailab-pku/BadmintonLab-Motion/main/demo/t1/drop.mp4"></video>
+      <video controls muted loop playsinline preload="metadata" src="https://raw.githubusercontent.com/ailab-pku/BadmintonLab-Motion/main/demo/t1/lift.mp4"></video>
+    </div>
+    <div class="media-label">仿真 clear / drop / lift 三个任务</div>
+    <video controls muted loop playsinline preload="metadata" src="https://raw.githubusercontent.com/ailab-pku/BadmintonLab-Motion/main/demo/t1/deploy.mp4"></video>
+    <div class="media-label">T1 真机部署</div>
+  </div>
+  <div class="card-body">
+    <dl>
+      <dt>演示了什么</dt><dd>整片球场、4096 环境、50 Hz 控制；羽毛球二次阻力 + 姿态阻尼；甜区/非甜区接触区分；clear/drop/lift 三套喂球与落点配置；23+23 条重定向片段供 AMP。</dd>
+      <dt>开源程度</dt><dd>MIT，训练和回放脚本齐全；但没有部署代码、没有 checkpoint 文件，真机片段是作者精选。</dd>
+      <dt class="note">观看注意</dt><dd>仿真画面很完整，真机只有一段 deploy；难度和成功率没有逐项标注。适合当底座，不适合直接当性能基准。</dd>
+    </dl>
+    <div class="src">
+      <a href="https://github.com/ailab-pku/BadmintonLab-Motion" target="_blank" rel="noopener">仓库</a>
+      <a href="https://openreview.net/forum?id=bXyUhoc4PK" target="_blank" rel="noopener">平台论文</a>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="bl-game">
+  <div class="card-head">
+    <h3>BadmintonLab-Game：自对弈共享策略</h3>
+    <div class="card-meta">
+      <span class="badge sim">仿真</span><span class="badge open">代码</span>
+      <span class="badge">Booster T1 ×2</span><span class="badge">未声明许可</span>
+    </div>
+  </div>
+  <div class="no-video">作者未发布演示视频<br />仓库只有训练/回放脚本，可自行跑 play.py 录制</div>
+  <div class="card-body">
+    <dl>
+      <dt>做了什么</dt><dd>两块场地、两个 T1，共享一个 PPO 策略；观测含对手状态，奖励以回合胜负为主，辅以接球位置和出球质量。</dd>
+      <dt class="note">观看注意</dt><dd>没有公开视频，也没有声明 LICENSE；商用前需联系作者。</dd>
+    </dl>
+    <div class="src"><a href="https://github.com/ailab-pku/BadmintonLab-Game" target="_blank" rel="noopener">仓库</a></div>
+  </div>
+</article>
+
+<article class="card" id="polris">
+  <div class="card-head">
+    <h3>G1 发球训练栈（个人实验）</h3>
+    <div class="card-meta">
+      <span class="badge sim">仿真</span><span class="badge open">Apache-2.0</span>
+      <span class="badge">Unitree G1 + 球拍</span><span class="badge">含 C++ 部署</span>
+    </div>
+  </div>
+  <div class="no-video">作者未发布演示视频<br />25 条羽毛/发球动作 npz，含 deploy FSM，可自行录制</div>
+  <div class="card-body">
+    <dl>
+      <dt>做了什么</dt><dd>动作跟踪 + 发球释放课程；击球窗口关闭模仿奖励，甜区命中 +8、非甜区接触惩罚；落点距离、飞行仰角、掉球/过高球惩罚。只覆盖发球。</dd>
+      <dt class="note">观看注意</dt><dd>0 star 的个人仓库，训练/部署链路完整但缺视频和成绩数字；适合参考工程结构。</dd>
+    </dl>
+    <div class="src"><a href="https://github.com/Polris01/unitree_rl_lab" target="_blank" rel="noopener">仓库</a></div>
+  </div>
+</article>
+
+</div>
+
+<h2 id="perception">③ 感知与评测平台</h2>
+<p class="lede">这一组不直接训练击球策略，但决定了系统能不能离开动捕场，以及不同论文能不能放在同一把尺子上比。</p>
+
+<div class="cards">
+
+<article class="card" id="efe">
+  <div class="card-head">
+    <h3>Embodied First Exam：规则化发球/比赛评测</h3>
+    <div class="card-meta">
+      <span class="badge sim">仿真</span><span class="badge open">MIT</span>
+      <span class="badge">G1 / Franka</span><span class="badge">MuJoCo，无 GPU</span>
+    </div>
+  </div>
+  <div class="media two">
+    <img loading="lazy" src="https://raw.githubusercontent.com/mll-lab-nu/embodied-first-exam/main/docs/assets/suites/embodied-olympics-fun.gif" alt="Embodied Olympics 运动技能套件总览" />
+    <img loading="lazy" src="https://raw.githubusercontent.com/mll-lab-nu/embodied-first-exam/main/docs/assets/suites/embodied-olympics-match.gif" alt="Embodied Olympics 对抗套件总览" />
+    <div class="media-label">Fun 套件（含羽毛球发球任务）</div>
+    <div class="media-label">Match 套件（含羽毛球比赛）</div>
+  </div>
+  <div class="card-body">
+    <dl>
+      <dt>演示了什么</dt><dd>按 BWF 发球规则判定的 G1 发球任务：左手放球、右手持拍、甜区击球、低于 1.15 m、对角发球区落地；轨迹冻结后由独立容器回放核验。比赛套件用 Franka + 龙门架。</dd>
+      <dt>价值</dt><dd>把“发球”拆成可判定的 referee 阶段，适合当回归测试，不依赖 GPU。</dd>
+      <dt class="note">观看注意</dt><dd>套件总览动图，不是羽毛球单任务完整演示；G1 只做发球，不做回合。</dd>
+    </dl>
+    <div class="src">
+      <a href="https://github.com/mll-lab-nu/embodied-first-exam" target="_blank" rel="noopener">仓库</a>
+      <a href="https://github.com/mll-lab-nu/embodied-first-exam/tree/main/tasks/embodied-olympics-fun/embodied-olympics-fun-badminton-serve-i00-privileged" target="_blank" rel="noopener">发球任务说明</a>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="shuttle">
+  <div class="card-head">
+    <h3>ETH：机载羽毛球检测</h3>
+    <div class="card-meta">
+      <span class="badge real">真机</span><span class="badge open">AGPL-3.0</span>
+      <span class="badge">移动机器人</span><span class="badge">arXiv 2603.06691</span>
+    </div>
+  </div>
+  <div class="media">
+    <iframe src="https://www.youtube.com/embed/5UPuVgabico" loading="lazy" allowfullscreen title="羽毛球机载检测演示 1"></iframe>
+    <div class="media-label">机载视角检测片段 1（项目页另有两段）</div>
+    <iframe src="https://www.youtube.com/embed/JM6ZTMC9Z9U" loading="lazy" allowfullscreen title="羽毛球机载检测演示 2"></iframe>
+    <div class="media-label">检测片段 2</div>
+  </div>
+  <div class="card-body">
+    <dl>
+      <dt>演示了什么</dt><dd>2 万帧、11 个背景的半自动标注数据集；YOLOv8 微调后在相似环境 F1 0.86、未见环境 0.70；专门针对运动相机的自视角。</dd>
+      <dt class="note">观看注意</dt><dd>只做检测，不含轨迹预测或击球；AGPL-3.0 对闭源商用有限制。</dd>
+    </dl>
+    <div class="src">
+      <a href="https://arxiv.org/abs/2603.06691" target="_blank" rel="noopener">论文</a>
+      <a href="https://github.com/leggedrobotics/shuttle_detection" target="_blank" rel="noopener">仓库</a>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="bamp">
+  <div class="card-head">
+    <h3>BaMP：来球条件化动作先验</h3>
+    <div class="card-meta">
+      <span class="badge sim">仿真</span><span class="badge closed">代码 404</span>
+      <span class="badge">四运动 benchmark</span><span class="badge">arXiv 2612.08939</span>
+    </div>
+  </div>
+  <div class="no-video">项目页只有文字与结果表<br />代码链接指向的仓库当前 404</div>
+  <div class="card-body">
+    <dl>
+      <dt>做了什么</dt><dd>从比赛视频重建 3D 球轨迹、对齐重定向人体动作，学“身体 + 来球”条件化的动作先验；在网球/乒乓/羽毛球/匹克球基准上超过基线，并能按来球切正反手。</dd>
+      <dt class="note">观看注意</dt><dd>2026-12-05 才挂出，代码尚未可访问；只有仿真基准。</dd>
+    </dl>
+    <div class="src">
+      <a href="https://arxiv.org/abs/2612.08939" target="_blank" rel="noopener">论文</a>
+      <a href="https://visual-ai.github.io/BaMP/" target="_blank" rel="noopener">项目页</a>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="cyboracket">
+  <div class="card-head">
+    <h3>CyboRacket：机载感知到全身击球</h3>
+    <div class="card-meta">
+      <span class="badge real">真机（网球）</span><span class="badge closed">无代码</span>
+      <span class="badge">Unitree G1 + SONIC</span><span class="badge">arXiv 2603.14605</span>
+    </div>
+  </div>
+  <div class="no-video">无论文项目页和公开视频<br />仅在 awesome 列表中有条目</div>
+  <div class="card-body">
+    <dl>
+      <dt>做了什么</dt><dd>机载相机跟踪来球 → 物理轨迹预测 → 转成末端和底盘目标 → SONIC 全身控制器执行；演示的是网球，但接口可直接换羽毛球。</dd>
+      <dt class="note">观看注意</dt><dd>架构价值大于演示价值；没有公开视频，无法判断实际球速和成功率。</dd>
+    </dl>
+    <div class="src"><a href="https://arxiv.org/abs/2603.14605" target="_blank" rel="noopener">论文</a></div>
+  </div>
+</article>
+
+</div>
+
+<h2 id="adjacent">④ 相邻持拍运动 · 可迁移训练栈</h2>
+<p class="lede">乒乓球和网球的开放程度远高于羽毛球。它们的课程、预测器、动作重定向和部署结构，是当前搭羽毛球系统最现实的参考。</p>
+
+<div class="cards">
+
+<article class="card" id="hitter">
+  <div class="card-head">
+    <h3>HITTER：分层规划人形乒乓</h3>
+    <div class="card-meta">
+      <span class="badge real">真机（乒乓）</span><span class="badge closed">无代码</span>
+      <span class="badge adjacent">G1</span><span class="badge">ICRA 2026</span>
+    </div>
+  </div>
+  <div class="media"><iframe src="https://www.youtube.com/embed/tOfPKW6D3gE" loading="lazy" allowfullscreen title="HITTER 演示"></iframe><div class="media-label">人机乒乓对拉</div></div>
+  <div class="card-body">
+    <dl><dt>参考点</dt><dd>高层规划 + 学习型全身控制的模块化结构；羽毛球论文普遍拿它当对照。局限是虚拟击球面把 3D 接触降成 2D。</dd></dl>
+    <div class="src"><a href="https://arxiv.org/abs/2508.21043" target="_blank" rel="noopener">论文</a><a href="https://humanoid-table-tennis.github.io/" target="_blank" rel="noopener">项目页</a></div>
+  </div>
+</article>
+
+<article class="card" id="pace">
+  <div class="card-head">
+    <h3>PACE：预测增强的端到端乒乓</h3>
+    <div class="card-meta">
+      <span class="badge real">真机（乒乓）</span><span class="badge open">MIT</span>
+      <span class="badge adjacent">Booster T1</span><span class="badge">ICRA 2026</span>
+    </div>
+  </div>
+  <div class="media"><iframe src="https://www.youtube.com/embed/CfGj9J0wCEs" loading="lazy" allowfullscreen title="PACE 演示"></iframe><div class="media-label">多落点乒乓与消融</div></div>
+  <div class="card-body">
+    <dl><dt>参考点</dt><dd>学习型击球点预测器 + 物理预测器监督，把稀疏回球变成密集奖励；仿真混合发球命中 ≥96%。代码 MIT，是少数能直接读训练实现的乒乓栈。</dd></dl>
+    <div class="src"><a href="https://arxiv.org/abs/2509.21690" target="_blank" rel="noopener">论文</a><a href="https://github.com/purdue-tracelab/PACE-ICRA2026" target="_blank" rel="noopener">仓库</a></div>
+  </div>
+</article>
+
+<article class="card" id="tasknpoint">
+  <div class="card-head">
+    <h3>TaskNPoint：分钟级教反手</h3>
+    <div class="card-meta">
+      <span class="badge real">真机（网球）</span><span class="badge open">自定义许可</span>
+      <span class="badge adjacent">G1</span>
+    </div>
+  </div>
+  <div class="media"><iframe src="https://www.youtube.com/embed/eIlht3DH5ug" loading="lazy" allowfullscreen title="TaskNPoint 演示"></iframe><div class="media-label">单视频教反手</div></div>
+  <div class="card-body">
+    <dl><dt>参考点</dt><dd>把“任务点”作为动作重定向的约束，用极少量示范快速得到可执行反手；对羽毛球反手/吊球的数据增广有直接借鉴价值。</dd></dl>
+    <div class="src"><a href="https://arxiv.org/abs/2606.26215" target="_blank" rel="noopener">论文</a><a href="https://github.com/wernerb43/tasknpoint" target="_blank" rel="noopener">仓库</a></div>
+  </div>
+</article>
+
+<article class="card" id="adapt">
+  <div class="card-head">
+    <h3>AdaPT：职业风格网球</h3>
+    <div class="card-meta">
+      <span class="badge real">真机（网球）</span><span class="badge open">Apache-2.0（仅一阶段）</span>
+      <span class="badge adjacent">G1</span><span class="badge">CoRL 2026</span>
+    </div>
+  </div>
+  <div class="media"><iframe src="https://www.youtube.com/embed/mEF-YTn-ksU" loading="lazy" allowfullscreen title="AdaPT 演示"></iframe><div class="media-label">发球风格与跟踪</div></div>
+  <div class="card-body">
+    <dl><dt>参考点</dt><dd>自适应运动规划 + 跟踪，强调“职业风格”；代码只放了第一阶段发球跟踪。</dd></dl>
+    <div class="src"><a href="https://arxiv.org/abs/2608.20087" target="_blank" rel="noopener">论文</a><a href="https://github.com/noitom-robotics/AdaPT" target="_blank" rel="noopener">仓库</a></div>
+  </div>
+</article>
+
+<article class="card" id="pingpongduo">
+  <div class="card-head">
+    <h3>PingpongDuo：双机器人乒乓双打</h3>
+    <div class="card-meta">
+      <span class="badge real">真机（乒乓双打）</span><span class="badge closed">无代码</span>
+      <span class="badge adjacent">G1 ×2</span>
+    </div>
+  </div>
+  <div class="media">
+    <video controls muted loop playsinline preload="metadata" src="https://assets.archonrobotics.tech/project/PingpongDuo/assets__hero.mp4"></video>
+    <div class="media-label">主片</div>
+    <video controls muted loop playsinline preload="metadata" src="https://assets.archonrobotics.tech/project/PingpongDuo/assets__rally-20261014-v2.mp4"></video>
+    <div class="media-label">双打回合</div>
+    <video controls muted loop playsinline preload="metadata" src="https://assets.archonrobotics.tech/project/PingpongDuo/assets__clearance-20261014-v2.mp4"></video>
+    <div class="media-label">避让/安全间隙</div>
+  </div>
+  <div class="card-body">
+    <dl><dt>参考点</dt><dd>双机器人共享场地的安全协调与角色分工；羽毛球双打或多球训练可直接借鉴。</dd></dl>
+    <div class="src"><a href="https://arxiv.org/abs/2610.20579" target="_blank" rel="noopener">论文</a><a href="https://www.archon.tech/research/pingpongduo" target="_blank" rel="noopener">项目页</a></div>
+  </div>
+</article>
+
+<article class="card" id="latent">
+  <div class="card-head">
+    <h3>LATENT：不完美人体数据学网球</h3>
+    <div class="card-meta">
+      <span class="badge real">真机（网球）</span><span class="badge open">部分代码</span>
+      <span class="badge adjacent">G1</span>
+    </div>
+  </div>
+  <div class="no-video">项目页视频占位仍为 TODO<br />运动跟踪代码和少量网球数据已放</div>
+  <div class="card-body">
+    <dl><dt>参考点</dt><dd>MuJoCo、多卡并行、运动跟踪器预训练 + 在线蒸馏；适合学“数据不完美时怎么建跟踪器”，但高层策略代码还没放。</dd></dl>
+    <div class="src"><a href="https://arxiv.org/abs/2603.12686" target="_blank" rel="noopener">论文</a><a href="https://github.com/GalaxyGeneralRobotics/LATENT" target="_blank" rel="noopener">仓库</a></div>
+  </div>
+</article>
+
+</div>
+
+<h2 id="legged">⑤ 四足与轮式 · 非人形参照</h2>
+<p class="lede">这些不是人形，但它们的感知噪声建模、混合控制和移动击球策略，常常比人形论文更早跑通。</p>
+
+<div class="cards">
+
+<article class="card" id="anymal">
+  <div class="card-head">
+    <h3>ETH ANYmal：四足 + 机械臂羽毛球</h3>
+    <div class="card-meta">
+      <span class="badge real">真机</span><span class="badge closed">无代码</span>
+      <span class="badge adjacent">ANYmal-D + DynaArm</span><span class="badge">Science Robotics 2025</span>
+    </div>
+  </div>
+  <div class="media"><iframe src="https://www.youtube.com/embed/2hq-rWSowdo" loading="lazy" allowfullscreen title="ANYmal 羽毛球演示"></iframe><div class="media-label">人机 10 拍回合</div></div>
+  <div class="card-body">
+    <dl><dt>演示了什么</dt><dd>机载双相机追踪、轨迹预测、统一全身 visuomotor RL；把真实相机噪声注入仿真，做约束 RL 和系统辨识。</dd><dt class="note">观看注意</dt><dd>四足 + 臂，不是双足平衡问题；但感知噪声建模是这几组里最扎实的。</dd></dl>
+    <div class="src"><a href="https://arxiv.org/abs/2505.22974" target="_blank" rel="noopener">论文</a><a href="https://ethz.ch/en/news-and-events/eth-news/news/2025/08/playing-badminton-against-a-robot.html" target="_blank" rel="noopener">ETH 报道</a></div>
+  </div>
+</article>
+
+<article class="card" id="hamlet">
+  <div class="card-head">
+    <h3>HAMLET：轮式底盘 + 机械臂</h3>
+    <div class="card-meta">
+      <span class="badge real">真机</span><span class="badge closed">无代码</span>
+      <span class="badge adjacent">轮式 + 臂</span><span class="badge">arXiv 2504.17771</span>
+    </div>
+  </div>
+  <div class="media">
+    <iframe src="https://www.youtube.com/embed/EcNfyipJLvk" loading="lazy" allowfullscreen title="HAMLET 演示"></iframe>
+    <div class="media-label">移动击球与跨场景迁移</div>
+    <iframe src="https://www.youtube.com/embed/JkaxUblCGz0" loading="lazy" allowfullscreen title="HAMLET 补充演示"></iframe>
+    <div class="media-label">补充片段（项目页嵌入）</div>
+  </div>
+  <div class="card-body">
+    <dl><dt>演示了什么</dt><dd>学习型操作 + 物理 locomotion 的混合控制，轮式底盘负责移动，机械臂负责挥拍。</dd><dt class="note">观看注意</dt><dd>没有双足平衡和脚法，但“移动 + 击球”的任务分解可以借鉴。</dd></dl>
+    <div class="src"><a href="https://arxiv.org/abs/2504.17771" target="_blank" rel="noopener">论文</a><a href="https://dreamstarring.github.io/HAMLET/" target="_blank" rel="noopener">项目页</a></div>
+  </div>
+</article>
+
+<article class="card" id="botminton">
+  <div class="card-head">
+    <h3>Botminton：KUKA + 轮式 8 阶段课程</h3>
+    <div class="card-meta">
+      <span class="badge sim">仿真</span><span class="badge open">代码，未声明许可</span>
+      <span class="badge adjacent">KUKA iiwa + Allegro</span>
+    </div>
+  </div>
+  <div class="media"><img loading="lazy" src="https://raw.githubusercontent.com/shashankdurgad/botminton/main/docs/showcase.png" alt="Botminton 训练后回放静帧" /><div class="media-label">训练后路径追踪回放（静帧）</div></div>
+  <div class="card-body">
+    <dl><dt>参考点</dt><dd>抓拍 → 击球 → 落点 → 移动覆盖 → 自对弈的完整课程；球拍靠摩擦夹持、球有二次阻力；整半场覆盖时命中 62%、过网 31%、入靶 21%。</dd><dt class="note">观看注意</dt><dd>只有静帧，没有视频；轮式 + 机械臂，课程设计比最终性能更有参考价值。</dd></dl>
+    <div class="src"><a href="https://github.com/shashankdurgad/botminton" target="_blank" rel="noopener">仓库</a></div>
+  </div>
+</article>
+
+</div>
+
+<h2 id="general">⑥ 通用交互框架</h2>
+
+<div class="cards">
+<article class="card" id="humanx">
+  <div class="card-head">
+    <h3>HumanX：视频到人形交互技能</h3>
+    <div class="card-meta">
+      <span class="badge real">真机</span><span class="badge open">代码</span>
+      <span class="badge adjacent">Unitree G1</span><span class="badge">CoRL 2026</span>
+    </div>
+  </div>
+  <div class="media"><iframe src="https://www.youtube.com/embed/-7VvoXrUlbE" loading="lazy" allowfullscreen title="HumanX 演示"></iframe><div class="media-label">项目页主视频（HumanPlus 基线片段）</div></div>
+  <div class="card-body">
+    <dl><dt>做了什么</dt><dd>XGen 从单目视频生成物理可行的人形交互数据，XMimic 做统一模仿；论文在篮球、足球、羽毛球、搬运、对抗五类任务上评测，零样本迁到 G1。</dd><dt class="note">观看注意</dt><dd>公开示例是篮球/足球/对抗，羽毛球只在论文指标里；仓库和项目页都没有羽毛球演示视频。</dd></dl>
+    <div class="src"><a href="https://arxiv.org/abs/2602.02473" target="_blank" rel="noopener">论文</a><a href="https://github.com/wyhuai/HumanX" target="_blank" rel="noopener">仓库</a><a href="https://wyhuai.github.io/human-x/" target="_blank" rel="noopener">项目页</a></div>
+  </div>
+</article>
+</div>
+
+<h2 id="takeaways">横向观察</h2>
+<div class="obs">
+  <div><strong>1. 真机多技能只有 CUHK 一家</strong>正手、反手、跳跃救球和人机回合同时出现，目前只有 CUHK 的 13 段素材做到；Phybot 和 LHBS 都只覆盖单侧或单类击球。</div>
+  <div><strong>2. 开源和演示质量倒挂</strong>唯一 MIT 的训练底座（BadmintonLab-Motion）只有 5 段素材、0 star；真机能打 40+ 拍的《Beyond Hitting》连项目页都没有。</div>
+  <div><strong>3. “零样本 sim2real”都要打折扣</strong>LHBS 的零样本只验证了挑球/吊球，且真机片段很短；Phybot 的零样本在动捕场内、对固定发球机。</div>
+  <div><strong>4. 预测器仍是分水岭</strong>Phybot 自己给了对照：有 EKF 91.3%，无预测器 71.7%。BaMP 想用视频先验替掉手工空气模型，但代码还没放。</div>
+  <div><strong>5. 感知离“离开动捕场”还很远</strong>只有 ETH 的检测器和 CyboRacket 的机载链路在认真处理移动相机；人形羽毛球的真机视频几乎都在动捕棚里。</div>
+  <div><strong>6. 评测口径不可比</strong>有人报接球成功率，有人报回合数，有人只放剪辑；EFE 的规则化发球是目前最接近公共基准的东西，但只覆盖发球。</div>
+</div>
+
+<footer>
+  <p>所有视频版权归原作者；本页仅汇总链接。项目页和仓库地址见各卡片。整理于 2026-12-11。</p>
+  <p>相关索引：<a href="https://github.com/SUZ-tsinghua/awesome-humanoid-ball-sports" target="_blank" rel="noopener">awesome-humanoid-ball-sports</a>。</p>
+</footer>
+
+</div>
+</body>
+</html>
