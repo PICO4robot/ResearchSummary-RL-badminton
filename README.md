@@ -1,5 +1,7 @@
 # ResearchSummary-RL-badminton
 
+在线页面：**https://pico4robot.github.io/ResearchSummary-RL-badminton/**
+
 人形机器人羽毛球训练方案的公开演示视频横向对比。页面是纯静态站点，所有直链视频、动图、封面都在本地 `media/`，不依赖第三方播放器；只有 10 段 YouTube 片段在点击后联网加载。
 
 ## 功能
